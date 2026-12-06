@@ -28,7 +28,7 @@ dotfiles/
 │   └── .config/hypr/          # hyprland.lua, hyprlock.conf, now_playing.sh
 └── quickshell/
     └── .config/quickshell/    # shell.qml, Bar.qml, ControlCenter.qml, AppLauncher.qml, etc.
----
+```
 
 ## ⌨️ Keybinds
 Mod + D: Toggle Expandable Dashboard
@@ -48,6 +48,4 @@ sudo pacman -S hyprland hyprlock quickshell pipewire wireplumber playerctl brigh
 git clone [https://github.com/Blshu/dotfiles.git](https://github.com/Blshu/dotfiles.git) ~/dotfiles
 cd ~/dotfiles
 stow hypr quickshell
-``
-
----
+```
