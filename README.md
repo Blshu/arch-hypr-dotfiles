@@ -45,7 +45,7 @@ sudo pacman -S hyprland hyprlock quickshell pipewire wireplumber playerctl brigh
 ### 2. Clone & Link with GNU Stow
 ```bash
 
-git clone [https://github.com/Blshu/dotfiles.git](https://github.com/Blshu/dotfiles.git) ~/dotfiles
+git clone https://github.com/Blshu/dotfiles.git ~/dotfiles
 cd ~/dotfiles
 stow hypr quickshell
 ```
