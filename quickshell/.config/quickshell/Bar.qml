@@ -7,6 +7,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Quickshell.Services.Notifications // 상단 import에 추가!
+import Quickshell.Io
 
 PanelWindow {
     id: bar
@@ -21,10 +22,24 @@ PanelWindow {
     readonly property string avatarPath: "/home/blshu/.face"
     readonly property string displayName: "Blshu"
 
+    property int dashTab: 0
+    property string phoneId: ""
+    property string phoneName: "연결된 기기 없음"
+    property int phoneBattery: -1
+    property bool phoneCharging: false
+
     anchors { top: true; left: true; right: true }
-    implicitHeight: isExpanded ? Math.max(305, ccContent.implicitHeight + 24) : 32
-    exclusiveZone: 32
+    // 애니메이션 중 Wayland 버퍼 재할당 방지 (제어센터 최대 높이 기준 고정)
+    implicitHeight: 540
     color: "transparent"
+    exclusiveZone: 30
+
+    mask: Region {
+        regions: [
+            Region { item: mainCard },
+            Region { item: ccPill }
+        ]
+    }
 
     PwObjectTracker { objects: [ Pipewire.defaultAudioSink ] }
     SystemClock { id: sysClock; precision: SystemClock.Seconds }
@@ -33,6 +48,49 @@ PanelWindow {
         active: bar.isExpanded
         windows: [ bar ]
         onCleared: bar.closePanel()
+    }
+
+    Timer {
+        running: bar.activePanel === "dashboard" && bar.dashTab === 1
+        interval: 2500
+        repeat: true
+        triggeredOnStart: true
+        onTriggered: {
+            kdeProc.running = false;
+            kdeProc.running = true;
+        }
+    }
+
+    Process {
+        id: kdeProc
+        command: ["sh", "-c", "
+            LINE=$(kdeconnect-cli -a --id-name-only 2>/dev/null | head -n 1)
+            if [ -z \"$LINE\" ]; then echo 'NONE'; exit 0; fi
+            ID=$(echo \"$LINE\" | awk '{print $1}')
+            NAME=$(echo \"$LINE\" | cut -d' ' -f2-)
+            BAT=$(gdbus call --session --dest org.kde.kdeconnect --object-path \"/modules/kdeconnect/devices/$ID/battery\" --method org.freedesktop.DBus.Properties.Get org.kde.kdeconnect.device.battery charge 2>/dev/null | grep -oE '[0-9]+' | head -n 1)
+            CHG=$(gdbus call --session --dest org.kde.kdeconnect --object-path \"/modules/kdeconnect/devices/$ID/battery\" --method org.freedesktop.DBus.Properties.Get org.kde.kdeconnect.device.battery isCharging 2>/dev/null | grep -oE 'true|false')
+            echo \"$ID|$NAME|${BAT:--1}|${CHG:-false}\"
+        "]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const out = this.text.trim();
+                if (!out || out === "NONE") {
+                    bar.phoneId = "";
+                    bar.phoneName = "연결된 기기 없음";
+                    bar.phoneBattery = -1;
+                    bar.phoneCharging = false;
+                    return;
+                }
+                const parts = out.split("|");
+                if (parts.length >= 4) {
+                    bar.phoneId = parts[0];
+                    bar.phoneName = parts[1];
+                    bar.phoneBattery = parseInt(parts[2]);
+                    bar.phoneCharging = (parts[3] === "true");
+                }
+            }
+        }
     }
 
     // =========================================================
@@ -48,21 +106,36 @@ PanelWindow {
         Keys.onEscapePressed: if (bar.isExpanded) bar.closePanel()
 
         width: bar.activePanel === "dashboard" ? 580 : (topRow.implicitWidth + 18)
-        height: bar.activePanel === "dashboard" ? 285 : 26
+        height: bar.activePanel === "dashboard" ? 322 : 26
         radius: bar.activePanel === "dashboard" ? 16 : 13
         color: Theme.bg
         border.color: Theme.border
         border.width: 1
         clip: true
 
-        Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-        Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-        Behavior on radius { NumberAnimation { duration: 180 } }
-
+        Behavior on width {
+            NumberAnimation {
+                duration: 320
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.25
+            }
+        }
+        Behavior on height {
+            NumberAnimation {
+                duration: 340
+                easing.type: Easing.OutBack
+                easing.overshoot: 1.35
+            }
+        }
+        Behavior on radius {
+            NumberAnimation {
+                duration: 240
+                easing.type: Easing.OutCubic
+            }
+        }
         ColumnLayout {
             anchors.fill: parent
             spacing: 0
-
             // 상단 바 콘텐츠
             Item {
                 Layout.fillWidth: true
@@ -159,12 +232,113 @@ PanelWindow {
             }
 
             // 확장 대시보드 (안쪽 여백 압축)
-            RowLayout {
+            // 탭 스위처 (기본 / KDE Connect)
+            Rectangle {
                 visible: bar.activePanel === "dashboard"
+                opacity: bar.activePanel === "dashboard" ? 1.0 : 0.0
+                Behavior on opacity { NumberAnimation { duration: bar.activePanel === "dashboard" ? 220 : 90 } }
+
+                Layout.fillWidth: true
+                Layout.leftMargin: 10
+                Layout.rightMargin: 10
+                Layout.topMargin: 8
+                implicitHeight: 28
+                radius: 14
+                color: "#202020"
+                border.color: Theme.border
+                border.width: 1
+
+                Item {
+                    id: tabTrack
+                    anchors.fill: parent
+                    anchors.margins: 3
+
+                    // 슬라이딩 파란 알약 배경
+                    Rectangle {
+                        width: (tabTrack.width - 4) / 2
+                        height: tabTrack.height
+                        x: bar.dashTab === 0 ? 0 : (width + 4)
+                        radius: 11
+                        color: Theme.clockFg
+
+                        Behavior on x {
+                            NumberAnimation {
+                                duration: 260
+                                easing.type: Easing.OutBack
+                                easing.overshoot: 1.2
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        spacing: 4
+
+                        Repeater {
+                            model: [
+                                { idx: 0, icon: "󰃭", label: "기본" },
+                                { idx: 1, icon: "", label: "KDE Connect" }
+                            ]
+
+                            delegate: Item {
+                                required property var modelData
+                                readonly property bool selected: bar.dashTab === modelData.idx
+
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+
+                                RowLayout {
+                                    anchors.centerIn: parent
+                                    spacing: 5
+                                    Text {
+                                        text: modelData.icon
+                                        color: selected ? "#1e1e1e" : Theme.clockFg
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 11
+                                        Behavior on color { ColorAnimation { duration: 180 } }
+                                    }
+                                    Text {
+                                        text: modelData.label
+                                        color: selected ? "#1e1e1e" : "#cacfd0"
+                                        font.family: Theme.fontFamily
+                                        font.pixelSize: 10
+                                        font.bold: true
+                                        Behavior on color { ColorAnimation { duration: 180 } }
+                                    }
+                                }
+
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        bar.dashTab = modelData.idx;
+                                        if (modelData.idx === 1) {
+                                            kdeProc.running = false;
+                                            kdeProc.running = true;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // [TAB 0] 기존 확장 대시보드 (프로필 + 노래 / 캘린더)
+            RowLayout {
+                visible: bar.activePanel === "dashboard" && bar.dashTab === 0
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.margins: 10
+                Layout.topMargin: 8
                 spacing: 10
+                opacity: bar.activePanel === "dashboard" ? 1.0 : 0.0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: bar.activePanel === "dashboard" ? 220 : 90
+                        easing.type: Easing.OutCubic
+                    }
+                }
 
                 // 왼쪽 카드: 프로필 + 노래
                 Rectangle {
@@ -387,13 +561,181 @@ PanelWindow {
                     }
                 }
             }
+
+            // [TAB 1] KDE Connect 기기 정보 & 빠른 액션
+            RowLayout {
+                visible: bar.activePanel === "dashboard" && bar.dashTab === 1
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.margins: 10
+                Layout.topMargin: 8
+                spacing: 10
+                opacity: bar.activePanel === "dashboard" ? 1.0 : 0.0
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: bar.activePanel === "dashboard" ? 220 : 90
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                // 왼쪽 카드: 연결된 기기 정보 & 배터리
+                Rectangle {
+                    Layout.preferredWidth: 260
+                    Layout.fillHeight: true
+                    radius: 12
+                    color: "#202020"
+                    border.color: bar.phoneId !== "" ? Theme.clockFg : Theme.border
+                    border.width: 1
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 14
+                        spacing: 10
+
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 10
+
+                            Text {
+                                text: bar.phoneId !== "" ? "" : "󰄙"
+                                color: bar.phoneId !== "" ? Theme.clockFg : "#777777"
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 24
+                            }
+
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                spacing: 2
+                                Text {
+                                    text: bar.phoneName
+                                    color: "#ffffff"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 13
+                                    font.bold: true
+                                    elide: Text.ElideRight
+                                    Layout.fillWidth: true
+                                }
+                                Text {
+                                    text: bar.phoneId !== ""
+                                          ? (bar.phoneCharging ? "⚡ 충전 중 • " : "연결됨 • ") + (bar.phoneBattery >= 0 ? bar.phoneBattery + "%" : "배터리 대기")
+                                          : "같은 Wi-Fi에서 앱 실행 필요"
+                                    color: bar.phoneId !== "" ? "#89dceb" : "#888888"
+                                    font.family: Theme.fontFamily
+                                    font.pixelSize: 10
+                                }
+                            }
+
+                            Rectangle {
+                                implicitWidth: 26; implicitHeight: 26; radius: 8
+                                color: rfArea.containsMouse ? "#353942" : "#292929"
+                                Text { anchors.centerIn: parent; text: ""; color: Theme.clockFg; font.family: Theme.fontFamily; font.pixelSize: 10 }
+                                MouseArea {
+                                    id: rfArea; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        Quickshell.execDetached(["kdeconnect-cli", "--refresh"]);
+                                        kdeProc.running = false;
+                                        kdeProc.running = true;
+                                    }
+                                }
+                            }
+                        }
+
+                        Item { Layout.fillHeight: true }
+
+                        ColumnLayout {
+                            visible: bar.phoneBattery >= 0
+                            Layout.fillWidth: true
+                            spacing: 4
+                            RowLayout {
+                                Layout.fillWidth: true
+                                Text { text: "배터리 잔량"; color: "#9aa0a6"; font.family: Theme.fontFamily; font.pixelSize: 10 }
+                                Item { Layout.fillWidth: true }
+                                Text { text: bar.phoneBattery + "%"; color: "#ffffff"; font.family: Theme.fontFamily; font.pixelSize: 10; font.bold: true }
+                            }
+                            Rectangle {
+                                Layout.fillWidth: true; height: 6; radius: 3; color: "#333333"
+                                Rectangle {
+                                    width: parent.width * Math.min(1.0, Math.max(0.0, bar.phoneBattery / 100.0))
+                                    height: parent.height; radius: 3
+                                    color: bar.phoneCharging ? "#a6e3a1" : (bar.phoneBattery <= 20 ? "#e74844" : Theme.clockFg)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // 오른쪽 카드: 원격 제어 액션 버튼
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    radius: 12
+                    color: "#202020"
+                    border.color: Theme.border
+                    border.width: 1
+
+                    ColumnLayout {
+                        anchors.fill: parent
+                        anchors.margins: 12
+                        spacing: 8
+                        enabled: bar.phoneId !== ""
+                        opacity: bar.phoneId !== "" ? 1.0 : 0.45
+
+                        Repeater {
+                            model: [
+                                { label: "내 폰 벨 울리기", icon: "", act: "ring" },
+                                { label: "클립보드 전송", icon: "󰅌", act: "clip" },
+                                { label: "파일 보내기", icon: "󰁦", act: "file" },
+                                { label: "KDE Connect 설정", icon: "", act: "settings" }
+                            ]
+
+                            delegate: Rectangle {
+                                required property var modelData
+                                Layout.fillWidth: true
+                                Layout.fillHeight: true
+                                radius: 8
+                                color: kBtn.containsMouse ? "#353942" : "#292929"
+                                border.color: kBtn.containsMouse ? Theme.clockFg : "#353535"
+                                border.width: 1
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 12
+                                    anchors.rightMargin: 12
+                                    spacing: 8
+                                    Text { text: modelData.icon; color: Theme.clockFg; font.family: Theme.fontFamily; font.pixelSize: 13 }
+                                    Text { text: modelData.label; color: "#ffffff"; font.family: Theme.fontFamily; font.pixelSize: 11; font.bold: true; Layout.fillWidth: true }
+                                }
+
+                                MouseArea {
+                                    id: kBtn; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        const id = bar.phoneId;
+                                        if (modelData.act === "ring") {
+                                            Quickshell.execDetached(["kdeconnect-cli", "-d", id, "--ring"]);
+                                            Quickshell.execDetached(["notify-send", "KDE Connect", bar.phoneName + " 벨을 울렸습니다 🔔"]);
+                                        } else if (modelData.act === "clip") {
+                                            Quickshell.execDetached(["sh", "-c", "wl-paste | xargs -0 -I{} kdeconnect-cli -d '" + id + "' --share-text '{}' && notify-send 'KDE Connect' '클립보드 전송 완료'"]);
+                                        } else if (modelData.act === "file") {
+                                            bar.closePanel();
+                                            Quickshell.execDetached(["sh", "-c", "F=$(zenity --file-selection 2>/dev/null); [ -n \"$F\" ] && kdeconnect-cli -d '" + id + "' --share \"$F\""]);
+                                        } else if (modelData.act === "settings") {
+                                            bar.closePanel();
+                                            Quickshell.execDetached(["kdeconnect-settings"]);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
     // =========================================================
     // 2. 오른쪽 독립 제어 센터 알약 (메인 바 바로 옆에 8px 간격)
     // =========================================================
-Rectangle {
+    Rectangle {
         id: ccPill
         readonly property bool ccOpen: bar.activePanel === "control"
 
@@ -448,6 +790,7 @@ Rectangle {
             onToggleDnd: bar.toggleDnd()
         }
     }
+
     PopupWindow {
         visible: archHover.containsMouse
         anchor.window: bar
