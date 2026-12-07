@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+WALL="$1"
+[ -z "$WALL" ] && exit 1
+
+# awww-daemon이 안 떠 있으면 자동 실행
+pgrep -x awww-daemon >/dev/null || (awww-daemon & sleep 0.3)
+
+awww img "$WALL" --transition-type grow --transition-pos 0.5,0.9 --transition-fps 165 --transition-duration 1.2
+matugen image "$WALL" -m dark --source-color-index 0
+notify-send "Theme Updated 🎨" "$(basename "$WALL") 색상이 적용되었습니다."

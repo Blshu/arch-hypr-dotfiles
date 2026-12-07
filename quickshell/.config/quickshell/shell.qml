@@ -1,15 +1,16 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Services.Notifications
-
 ShellRoot {
     id: root
     property string activePanel: "none"
     property bool launcherOpen: false
     property bool dndEnabled: false
+    property bool hubOpen: false
 
     function toggle(name: string): void {
         root.launcherOpen = false;
+        root.hubOpen = false;
         root.activePanel = (root.activePanel === name) ? "none" : name;
     }
 
@@ -35,7 +36,17 @@ ShellRoot {
         target: "launcher"
         function toggle(): void {
             root.activePanel = "none";
+            root.hubOpen = false;
             root.launcherOpen = !root.launcherOpen;
+        }
+    }
+
+    IpcHandler {
+        target: "blshuhub"
+        function toggle(): void {
+            root.activePanel = "none";
+            root.launcherOpen = false;
+            root.hubOpen = !root.hubOpen;
         }
     }
 
@@ -48,6 +59,8 @@ ShellRoot {
         onToggleDnd: root.dndEnabled = !root.dndEnabled
     }
 
+    WallpaperPicker {}
+
     AppLauncher {
         open: root.launcherOpen
         onCloseRequested: root.launcherOpen = false
@@ -59,4 +72,9 @@ ShellRoot {
     }
 
     VolumeOsd {}
+
+    BlshuDashboard {
+        open: root.hubOpen
+        onCloseRequested: root.hubOpen = false
+    }
 }
