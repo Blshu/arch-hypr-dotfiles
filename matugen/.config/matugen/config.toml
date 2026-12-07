@@ -4,3 +4,8 @@ reload_apps = true
 [templates.quickshell]
 input_path = '~/.config/matugen/templates/Theme.qml'
 output_path = '~/.config/quickshell/Theme.qml'
+
+[templates.neovim]
+input_path = '~/.config/matugen/templates/neovim.lua'
+output_path = '~/.config/matugen/../nvim/colors/matugen.lua'
+post_hook = 'pkill -SIGUSR1 nvim'
