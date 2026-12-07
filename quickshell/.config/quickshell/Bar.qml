@@ -720,7 +720,7 @@ PanelWindow {
                                             Quickshell.execDetached(["sh", "-c", "F=$(zenity --file-selection 2>/dev/null); [ -n \"$F\" ] && kdeconnect-cli -d '" + id + "' --share \"$F\""]);
                                         } else if (modelData.act === "settings") {
                                             bar.closePanel();
-                                            Quickshell.execDetached(["kdeconnect-settings"]);
+                                            Quickshell.execDetached(["kdeconnect-app"]);
                                         }
                                     }
                                 }
