@@ -3,18 +3,20 @@ if vim.fn.exists("syntax_on") then vim.cmd("syntax reset") end
 vim.g.colors_name = "matugen"
 
 local c = {
-    bg = "#131318",
-    fg = "#e4e1e9",
-    primary = "#c0c1ff",
-    secondary = "#c5c4dd",
-    tertiary = "#e8b9d4",
-    surface_low = "#1b1b21",
-    surface_mid = "#1f1f25",
-    surface_high = "#2a292f",
-    muted = "#918f9a",
-    border = "#46464f",
+    bg = "#181216",
+    fg = "#ecdfe5",
+    primary = "#f4b2e3",
+    secondary = "#dbbed1",
+    tertiary = "#f5b9a4",
+    surface_low = "#201a1e",
+    surface_mid = "#241e22",
+    surface_high = "#2f282c",
+    muted = "#9b8d95",
+    border = "#4e444a",
     error = "#ffb4ab",
 }
+
+_G.matugen_palette = c
 
 local hl = function(group, opts) vim.api.nvim_set_hl(0, group, opts) end
 

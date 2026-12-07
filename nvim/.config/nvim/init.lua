@@ -35,22 +35,70 @@ require("lazy").setup({
     {
         "nvim-lualine/lualine.nvim",
         event = "VeryLazy",
-        opts = {
-            options = {
-                theme = "auto",
-                component_separators = "",
-                section_separators = { left = "�", right = "�" },
-                globalstatus = true,
-            },
-            sections = {
-                lualine_a = { { "mode", separator = { left = "�" }, right_padding = 2 } },
-                lualine_b = { "branch", "diff" },
-                lualine_c = { { "filename", path = 1 } },
-                lualine_x = { "diagnostics", "filetype" },
-                lualine_y = { "progress" },
-                lualine_z = { { "location", separator = { right = "�" }, left_padding = 2 } },
-            },
-        },
+        config = function()
+            local function build_lualine()
+                local p = _G.matugen_palette or {
+                    bg = "#1e1e2e",
+                    fg = "#cdd6f4",
+                    primary = "#89b4fa",
+                    secondary = "#cba6f7",
+                    tertiary = "#a6e3a1",
+                    surface_low = "#181825",
+                    surface_mid = "#313244",
+                    muted = "#6c7086",
+                    error = "#f38ba8",
+                }
+
+                local matugen_theme = {
+                    normal = {
+                        a = { fg = p.bg, bg = p.primary, gui = "bold" },
+                        b = { fg = p.fg, bg = p.surface_mid },
+                        c = { fg = p.fg, bg = p.surface_low },
+                    },
+                    insert = {
+                        a = { fg = p.bg, bg = p.tertiary, gui = "bold" },
+                        b = { fg = p.fg, bg = p.surface_mid },
+                    },
+                    visual = {
+                        a = { fg = p.bg, bg = p.secondary, gui = "bold" },
+                        b = { fg = p.fg, bg = p.surface_mid },
+                    },
+                    replace = {
+                        a = { fg = p.bg, bg = p.error, gui = "bold" },
+                        b = { fg = p.fg, bg = p.surface_mid },
+                    },
+                    command = {
+                        a = { fg = p.bg, bg = p.tertiary, gui = "bold" },
+                        b = { fg = p.fg, bg = p.surface_mid },
+                    },
+                    inactive = {
+                        a = { fg = p.muted, bg = p.surface_low },
+                        b = { fg = p.muted, bg = p.surface_low },
+                        c = { fg = p.muted, bg = p.surface_low },
+                    },
+                }
+
+                require("lualine").setup({
+                    options = {
+                        theme = matugen_theme,
+                        component_separators = "",
+                        section_separators = { left = "\u{e0b4}", right = "\u{e0b6}" },
+                        globalstatus = true,
+                    },
+                    sections = {
+                        lualine_a = { { "mode", separator = { left = "\u{e0b6}" }, right_padding = 2 } },
+                        lualine_b = { "branch", "diff" },
+                        lualine_c = { { "filename", path = 1 } },
+                        lualine_x = { "diagnostics", "filetype" },
+                        lualine_y = { "progress" },
+                        lualine_z = { { "location", separator = { right = "\u{e0b4}" }, left_padding = 2 } },
+                    },
+                })
+            end
+
+            _G.reload_lualine = build_lualine
+            build_lualine()
+        end,
     },
 
     -- 대시보드 + 파일 피커 + 인덴트 가이드 (snacks.nvim)
@@ -59,7 +107,48 @@ require("lazy").setup({
         priority = 900,
         lazy = false,
         opts = {
-            dashboard = { enabled = true },
+            dashboard = {
+                enabled = true,
+                preset = {
+                    header = [[
+ ██████╗ ██╗     ███████╗██╗  ██╗██╗   ██╗
+ ██╔══██╗██║     ██╔════╝██║  ██║██║   ██║
+ ██████╔╝██║     ███████╗███████║██║   ██║
+ ██╔══██╗██║     ╚════██║██╔══██║██║   ██║
+ ██████╔╝███████╗███████║██║  ██║╚██████╔╝
+ ╚═════╝ ╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝ 
+    arch linux · hyprland · quickshell    ]],
+                    keys = {
+                        { icon = " ", key = "f", desc = "파일 찾기", action = ":lua Snacks.dashboard.pick('files')" },
+                        { icon = " ", key = "g", desc = "텍스트 검색", action = ":lua Snacks.dashboard.pick('live_grep')" },
+                        { icon = "󱁿 ", key = "q", desc = "Quickshell 설정", action = ":lua Snacks.dashboard.pick('files', {cwd = vim.fn.expand('~/.config/quickshell')})" },
+                        { icon = " ", key = "h", desc = "Hyprland 설정", action = ":e ~/.config/hypr/hyprland.lua" },
+                        { icon = " ", key = "c", desc = "Neovim 설정", action = ":e $MYVIMRC" },
+                        { icon = "󰒲 ", key = "l", desc = "Lazy.nvim", action = ":Lazy" },
+                        { icon = " ", key = "x", desc = "종료", action = ":qa" },
+                    },
+                },
+                sections = {
+                    { section = "header" },
+                    { section = "keys", gap = 1, padding = 1 },
+                    { icon = " ", title = "최근 파일", section = "recent_files", indent = 2, padding = 1 },
+                    { icon = " ", title = "프로젝트", section = "projects", indent = 2, padding = 1 },
+                    {
+                        icon = " ",
+                        title = "Git 상태",
+                        section = "terminal",
+                        enabled = function()
+                            return Snacks.git.get_root() ~= nil
+                        end,
+                        cmd = "git status --short --branch --renames",
+                        height = 5,
+                        padding = 1,
+                        ttl = 5 * 60,
+                        indent = 3,
+                    },
+                    { section = "startup" },
+                },
+            },
             picker = { enabled = true },
             indent = { enabled = true },
             notifier = { enabled = true },
@@ -71,17 +160,21 @@ require("lazy").setup({
         },
     },
 
-    -- 구문 강조 (Treesitter)
+    -- 구문 강조 (Treesitter main 브랜치 호환)
     {
         "nvim-treesitter/nvim-treesitter",
+        lazy = false,
         build = ":TSUpdate",
-        event = { "BufReadPost", "BufNewFile" },
-        opts = {
-            ensure_installed = { "lua", "c", "cpp", "rust", "go", "python", "qmljs", "bash", "json" },
-            highlight = { enable = true },
-        },
-        config = function(_, opts)
-            require("nvim-treesitter.configs").setup(opts)
+        config = function()
+            local ts = require("nvim-treesitter")
+            local parsers = { "lua", "c", "cpp", "rust", "go", "python", "qmljs", "bash", "json" }
+            ts.install(parsers)
+
+            vim.api.nvim_create_autocmd("FileType", {
+                callback = function(ev)
+                    pcall(vim.treesitter.start, ev.buf)
+                end,
+            })
         end,
     },
 })
@@ -93,6 +186,7 @@ vim.api.nvim_create_autocmd("Signal", {
     callback = function()
         vim.schedule(function()
             pcall(vim.cmd.colorscheme, "matugen")
+            if _G.reload_lualine then _G.reload_lualine() end
         end)
     end,
 })

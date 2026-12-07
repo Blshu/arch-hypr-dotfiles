@@ -16,6 +16,8 @@ local c = {
     error = "{{colors.error.default.hex}}",
 }
 
+_G.matugen_palette = c
+
 local hl = function(group, opts) vim.api.nvim_set_hl(0, group, opts) end
 
 -- 투명 터미널 배경 유지 + 기본 텍스트/커서라인

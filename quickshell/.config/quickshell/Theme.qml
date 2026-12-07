@@ -3,19 +3,19 @@ import QtQuick
 
 QtObject {
     readonly property string fontFamily: "JetBrainsMono Nerd Font Propo"
-    readonly property color bg: "#1b1b21"
-    readonly property color border: "#46464f"
+    readonly property color bg: "#201a1e"
+    readonly property color border: "#4e444a"
 
-    readonly property color wsBg: "#2a292f"
-    readonly property color wsActiveBg: "#c0c1ff"
-    readonly property color wsHoverBg: "#e4e1e9"
+    readonly property color wsBg: "#2f282c"
+    readonly property color wsActiveBg: "#f4b2e3"
+    readonly property color wsHoverBg: "#ecdfe5"
 
-    readonly property color clockFg: "#c0c1ff"
-    readonly property color audioFg: "#c5c4dd"
-    readonly property color batteryFg: "#e8b9d4"
-    readonly property color networkFg: "#c0c1ff"
-    readonly property color cpuFg: "#e8b9d4"
-    readonly property color mprisFg: "#c7c5d0"
-    readonly property color textMuted: "#918f9a"
+    readonly property color clockFg: "#f4b2e3"
+    readonly property color audioFg: "#dbbed1"
+    readonly property color batteryFg: "#f5b9a4"
+    readonly property color networkFg: "#f4b2e3"
+    readonly property color cpuFg: "#f5b9a4"
+    readonly property color mprisFg: "#d2c2cb"
+    readonly property color textMuted: "#9b8d95"
     readonly property color todayRed: "#ffb4ab"
 }

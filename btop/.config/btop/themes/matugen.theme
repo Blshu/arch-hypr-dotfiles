@@ -1,0 +1,81 @@
+# Main background, empty for terminal transparency, need to be empty if you want transparent background
+theme[main_bg]="#181216"
+
+# Main text color
+theme[main_fg]="#ecdfe5"
+
+# Title color for boxes
+theme[title]="#f4b2e3"
+
+# Highlight color for keyboard shortcuts
+theme[hi_fg]="#dbbed1"
+
+# Background color of selected item in processes box
+theme[selected_bg]="#2f282c"
+
+# Foreground color of selected item in processes box
+theme[selected_fg]="#f4b2e3"
+
+# Color of inactive/disabled text
+theme[inactive_fg]="#9b8d95"
+
+# Color of text appearing on top of graphs, i.e uptime and current network graph scaling
+theme[graph_text]="#d2c2cb"
+
+# Background color of the percentage meters
+theme[meter_bg]="#201a1e"
+
+# Misc colors for processes box including mini cpu graphs, details memory graph and details status text
+theme[proc_misc]="#f5b9a4"
+
+# Box outline colors
+theme[cpu_box]="#4e444a"
+theme[mem_box]="#4e444a"
+theme[net_box]="#4e444a"
+theme[proc_box]="#4e444a"
+theme[div_line]="#4e444a"
+
+# Temperature graph colors
+theme[temp_start]="#f5b9a4"
+theme[temp_mid]="#dbbed1"
+theme[temp_end]="#ffb4ab"
+
+# CPU graph colors
+theme[cpu_start]="#f5b9a4"
+theme[cpu_mid]="#f4b2e3"
+theme[cpu_end]="#dbbed1"
+
+# Mem/Disk free meter
+theme[free_start]="#f5b9a4"
+theme[free_mid]="#f5b9a4"
+theme[free_end]="#f4b2e3"
+
+# Mem/Disk cached meter
+theme[cached_start]="#dbbed1"
+theme[cached_mid]="#dbbed1"
+theme[cached_end]="#f4b2e3"
+
+# Mem/Disk available meter
+theme[available_start]="#f4b2e3"
+theme[available_mid]="#f4b2e3"
+theme[available_end]="#f5b9a4"
+
+# Mem/Disk used meter
+theme[used_start]="#dbbed1"
+theme[used_mid]="#93000a"
+theme[used_end]="#ffb4ab"
+
+# Download graph colors
+theme[download_start]="#f4b2e3"
+theme[download_mid]="#dbbed1"
+theme[download_end]="#f5b9a4"
+
+# Upload graph colors
+theme[upload_start]="#f5b9a4"
+theme[upload_mid]="#dbbed1"
+theme[upload_end]="#ffb4ab"
+
+# Process box color gradient for threads, mem and cpu usage
+theme[process_start]="#f5b9a4"
+theme[process_mid]="#f4b2e3"
+theme[process_end]="#ffb4ab"

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "kitty",
+    "source": "/home/blshu/.config/fastfetch/arch-logo.png",
+    "width": 22,
+    "height": 11,
+    "padding": {
+      "top": 1,
+      "right": 3,
+      "left": 1
+    }
+  },
+  "display": {
+    "separator": "   ",
+    "color": {
+      "keys": "#f4b2e3",
+      "title": "#dbbed1",
+      "separator": "#9b8d95"
+    }
+  },
+  "modules": [
+    {
+      "type": "title",
+      "format": "{user-name}@{host-name}"
+    },
+    {
+      "type": "custom",
+      "format": "──────────────────────────────"
+    },
+    {
+      "type": "os",
+      "key": " OS",
+      "keyColor": "#f4b2e3"
+    },
+    {
+      "type": "kernel",
+      "key": " Kernel",
+      "keyColor": "#f4b2e3"
+    },
+    {
+      "type": "wm",
+      "key": " WM",
+      "keyColor": "#dbbed1"
+    },
+    {
+      "type": "shell",
+      "key": " Shell",
+      "keyColor": "#dbbed1"
+    },
+    {
+      "type": "terminal",
+      "key": " Term",
+      "keyColor": "#f5b9a4"
+    },
+    {
+      "type": "cpu",
+      "key": " CPU",
+      "keyColor": "#f5b9a4"
+    },
+    {
+      "type": "gpu",
+      "key": "󰢮 GPU",
+      "keyColor": "#f4b2e3"
+    },
+    {
+      "type": "memory",
+      "key": " RAM",
+      "keyColor": "#dbbed1"
+    },
+    {
+      "type": "uptime",
+      "key": "󰅐 Uptime",
+      "keyColor": "#f5b9a4"
+    },
+    "break",
+    {
+      "type": "colors",
+      "symbol": "circle"
+    }
+  ]
+}

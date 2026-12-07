@@ -114,19 +114,17 @@ Scope {
                 }
 
                 // 가로 썸네일 리스트
-                ListView {
-                    id: listView
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    orientation: ListView.Horizontal
-                    spacing: 14
-                    clip: true
-                    model: root.wallpapers
-                    currentIndex: root.currentIndex
-                    highlightMoveDuration: 220
-                    preferredHighlightBegin: width / 2 - 130
-                    preferredHighlightEnd: width / 2 + 130
-                    highlightRangeMode: ListView.StrictlyEnforceRange
+            ListView {
+                 id: listView
+                 Layout.fillWidth: true
+                 Layout.fillHeight: true
+                 orientation: ListView.Horizontal
+                 spacing: 14
+                 clip: true
+                 model: root.wallpapers
+                 currentIndex: root.currentIndex
+                 highlightMoveDuration: 220
+                 highlightRangeMode: ListView.NoHighlightRange
 
                     focus: root.open
                     Keys.onLeftPressed: if (root.currentIndex > 0) root.currentIndex--
@@ -188,10 +186,11 @@ Scope {
 
                         MouseArea {
                             anchors.fill: parent
-                            hoverEnabled: true
                             cursorShape: Qt.PointingHandCursor
-                            onEntered: root.currentIndex = itemCard.index
-                            onClicked: root.applyWallpaper(itemCard.modelData)
+                            onClicked: {
+                                root.currentIndex = itemCard.index;
+                                root.applyWallpaper(itemCard.modelData);
+                            }
                         }
                     }
                 }
